@@ -924,21 +924,42 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
 </div>
 <script>
   const SJ_API = 'https://script.google.com/macros/s/AKfycbzKNQPuEjxCgdRFAdlFz9hDKMrAT6oB6ZN9rWQW42v7eX8Vyk2zzBBOlK61F1iJAMzj/exec';
-  function sjCarregar(txt) {
+  // Carrega rápido: 1) cópia guardada neste aparelho, 2) dados.json do próprio site, 3) planilha (Apps Script) em segundo plano.
+  const SJ_CACHE = 'sj-dados-v1';
+  let sjUltimo = null, sjMostrou = false, sjPend = 0, sjLida = '', sjDaPlanilha = false;
+  const sjChave = (l) => (l || '').split('/').reverse().join('');
+  function sjCarregar(txt, guardar) {
+    if (!txt || txt === sjUltimo) return;
     const d = JSON.parse(txt);
+    if (!d || !Array.isArray(d.veiculos) || !d.veiculos.length) return;
+    // A planilha (guardar=true) sempre vale; cópias só entram se não forem mais antigas que o que já está na tela.
+    if (!guardar && (sjDaPlanilha || sjChave(d.lida) < sjLida)) return;
+    if (guardar) sjDaPlanilha = true;
+    sjLida = sjChave(d.lida); sjUltimo = txt; sjMostrou = true;
+    if (guardar) { try { localStorage.setItem(SJ_CACHE, txt); } catch (e) {} }
     __sources.veiculos = {status: 'ok', data: d.veiculos};
-    __sources.mudancas = {status: 'ok', data: d.mudancas};
+    __sources.mudancas = {status: 'ok', data: d.mudancas || []};
     const t = document.querySelector('.sj-title');
-    if (t && d.lida && !document.querySelector('.sj-lida')) { const p = document.createElement('p'); p.className = 'sj-lida'; p.textContent = 'Dados da planilha lida em ' + d.lida + ' · atualização toda segunda às 10:30'; t.after(p); }
+    let p = document.querySelector('.sj-lida');
+    if (t && d.lida) { if (!p) { p = document.createElement('p'); p.className = 'sj-lida'; t.after(p); } p.textContent = 'Dados da planilha lida em ' + d.lida + ' · atualização toda segunda às 10:30'; }
     document.getElementById('sj-carregando').hidden = true;
     __runAll();
   }
-  function sjErro(e) {
+  function sjFim() {
+    if (--sjPend > 0 || sjMostrou) return;
     __sources.veiculos = {status: 'error', data: []}; __sources.mudancas = {status: 'error', data: []};
     document.getElementById('sj-carregando').textContent = 'Não foi possível carregar os dados. Tente recarregar a página.';
-    console.error(e); __runAll();
+    __runAll();
+  }
+  function sjBuscar(url, guardar) {
+    sjPend++;
+    fetch(url, {cache: 'no-cache'}).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then((txt) => { try { sjCarregar(txt, guardar); } catch (e) { console.error(e); } })
+      .catch((e) => console.error(url, e)).finally(sjFim);
   }
   __runAll();
-  fetch(SJ_API + '?dados=1').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(sjCarregar).catch(sjErro);
+  try { const c = localStorage.getItem(SJ_CACHE); if (c) sjCarregar(c, false); } catch (e) {}
+  sjBuscar('dados.json?v=' + Date.now(), false);
+  sjBuscar(SJ_API + '?dados=1', true);
   let sjT; window.addEventListener('resize', () => { clearTimeout(sjT); sjT = setTimeout(__runAll, 150); });
 </script></body></html>
