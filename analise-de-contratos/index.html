@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acompanhamento Mensal de Resultados</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: executive operations dashboard, direct, finding first.
+   IDEA: the monthly results board shown at the management meeting.
+   PICTURE: status matrix plus budget-vs-actual charts per contract.
+   COLOUR and TYPE: deep petrol band, white cards, red over budget, green on budget, amber in tolerance; Inter.
+   LAYOUT: band with finding and period switch, KPI row, status matrix + main chart, effects and Km/l, priorities, actions. */
+:root{color-scheme:dark;--bg:#0b1220;--card:#121b2e;--card2:#16213a;--ink:#e8eef7;--mu:#9aa8bd;--ln:#22304a;--pe:#0f2c44;--pe2:#38bdf8;--ok:#34d399;--okb:rgba(52,211,153,.14);--bad:#f87171;--badb:rgba(248,113,113,.15);--warn:#fbbf24;--warnb:rgba(251,191,36,.15);--ref:#94a3b8;--refb:rgba(148,163,184,.14);--gr:#3b4a66}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#13294a 0%,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.top{background:linear-gradient(135deg,#0f2c44 0%,#0b1a30 70%);border-bottom:1px solid var(--ln);color:var(--ink);padding:clamp(22px,3.5vw,40px) max(4vw,16px) 64px}
+.wrap{max-width:1240px;margin:0 auto}
+.top .m{opacity:.8;font-size:14px;margin:0}
+h1{font-weight:800;font-size:clamp(26px,3.8vw,40px);line-height:1.1;margin:8px 0 10px;text-wrap:balance;max-width:none}
+.top p.l{margin:0;max-width:70ch;opacity:.92;font-size:16px}
+.seg{display:inline-flex;background:rgba(255,255,255,.08);border:1px solid var(--ln);border-radius:99px;padding:4px;margin-top:18px}
+.seg button{font:inherit;font-weight:600;min-height:40px;padding:0 18px;border:0;border-radius:99px;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--pe2);color:#06223a}
+.seg button:focus-visible,.tg:focus-visible{outline:3px solid #9fe0ee;outline-offset:2px}
+main{padding:0 max(4vw,16px) 40px;margin-top:-44px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--ln);border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.kp .l{font-size:13px;color:var(--mu);font-weight:500}
+.kp .v{font-weight:800;font-size:clamp(26px,3vw,32px);margin:4px 0 2px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kp .o{font-size:13px;color:var(--mu);white-space:nowrap}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;white-space:nowrap}
+.p-ok{background:var(--okb);color:var(--ok)}.p-warn{background:var(--warnb);color:var(--warn)}.p-bad{background:var(--badb);color:var(--bad)}.p-ref{background:var(--refb);color:var(--ref)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin-top:14px}
+h2{font-size:17px;font-weight:700;margin:0 0 4px}
+.s{color:var(--mu);font-size:13px;margin:0 0 12px}
+.cv{position:relative;height:290px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mu);font-weight:600}
+.mx td{text-align:center;vertical-align:middle}.mx td:first-child,.mx th:first-child{text-align:left;font-weight:600}
+.mx th{text-align:center}
+.scroll{overflow-x:auto}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px;margin-top:14px}
+.pt{display:grid;grid-template-columns:34px 1fr;gap:12px}
+.nb{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff}
+.pt b{display:block;margin-bottom:4px}
+.pt .d{font-size:14px}.pt .q{font-size:14px;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--refb)}
+.sem{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.sem span{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);background:rgba(255,255,255,.04);font-size:14px;font-weight:600}.sem i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.kp .card{position:relative}.kp .dot{position:absolute;top:18px;right:18px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px rgba(255,255,255,.04)}
+.an{display:grid;gap:16px;margin-top:14px}.an .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}.an h3{margin:0;font-size:19px}
+.an .gr{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
+.nt td,.nt th{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.nt td:first-child,.nt th:first-child{text-align:left;white-space:normal}
+.nt tr.t td{font-weight:700;border-top:1px solid var(--mu)}
+.cc{margin-top:14px;padding:12px 14px;border-radius:12px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.25);line-height:1.55}
+.cc b{color:var(--pe2)}
+:root{--c1:#38bdf8;--c2:#f59e0b}
+.leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mu);margin:2px 0 10px}.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:11px;height:11px;border-radius:3px;display:inline-block}.leg i.ho{border-radius:50%;border:2px solid var(--gr);background:transparent}
+.db{display:grid;gap:14px;padding:6px 0}.dr{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;align-items:center;gap:10px;font-size:14px}.dtr{position:relative;height:22px}.dtr .ln{position:absolute;top:10px;height:2px;background:var(--gr)}.dtr .o,.dtr .r{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;margin-left:-8px}.dtr .o{border:2px solid var(--gr);background:var(--card)}.dr .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--mu)}
+.dl{list-style:none;margin:0;padding:0}.dl li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}.dl li span:first-child{flex:1}.dl b{white-space:nowrap;font-variant-numeric:tabular-nums}.dl small{color:var(--mu);white-space:nowrap}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.ref{color:var(--ref)}
+h2{letter-spacing:.01em}.sec{margin-top:28px}.sec>h2{font-size:20px}
+footer{color:var(--mu);font-size:12.5px;margin-top:24px;max-width:110ch}
+@media(max-width:600px){.cv{height:250px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mu)}.stack td:empty{display:none}.mx th,.mx td{padding:7px 4px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="top"><div class="wrap">
+
+<h1>Acompanhamento Mensal de Resultados | Contratos — <span data-mes="ref">—</span></h1>
+<p class="l"><b>Diesel fecha o ano R$ 1,2 mi acima do orçado, concentrado na Cofco - Ita.</b> Receita de Colombo e Cerradão ficou 27% abaixo do orçado em outubro, mas no ano está praticamente no orçado.</p>
+<div class="sem" id="sem" aria-label="Resumo de status"></div>
+</div></header>
+<main><div class="wrap">
+<div class="kp" id="kp"></div>
+<div class="g">
+<div class="card"><h2>Status por contrato</h2><p class="s">Verde no orçado ou melhor · Amarelo até 5% pior · Vermelho mais de 5% pior · Cinza = receita só referência</p>
+<div class="scroll"><table class="mx"><thead><tr><th>Contrato</th><th>Receita<br><span data-mes="low">mês</span></th><th>Receita<br>ano</th><th>Abast.<br><span data-mes="low">mês</span></th><th>Abast.<br>ano</th></tr></thead><tbody id="mx"></tbody></table></div></div>
+<div class="card"><h2>Desvio % vs orçado: mês</h2><div class="leg"><span><i style="background:var(--c1)"></i>Receita (escopo)</span><span><i style="background:var(--gr)"></i>Receita (referência)</span><span><i style="background:var(--c2)"></i>Abastecimento</span></div><div class="cv"><canvas id="d1" aria-label="Desvio percentual de receita e abastecimento por contrato no mês"></canvas></div></div>
+<div class="card"><h2>Desvio % vs orçado: acumulado no ano</h2><div class="leg"><span><i style="background:var(--c1)"></i>Receita (escopo)</span><span><i style="background:var(--gr)"></i>Receita (referência)</span><span><i style="background:var(--c2)"></i>Abastecimento</span></div><div class="cv"><canvas id="d2" aria-label="Desvio percentual de receita e abastecimento por contrato no ano"></canvas></div></div>
+<div class="card"><h2>Km/l realizado x orçado: mês</h2><div class="leg"><span><i style="background:var(--ok)"></i>realizado (vermelho = abaixo do orçado)</span><span><i class="ho"></i>orçado</span></div><div class="db" id="k1"></div></div>
+<div class="card"><h2>Km/l realizado x orçado: acumulado</h2><div class="leg"><span><i style="background:var(--ok)"></i>realizado (vermelho = abaixo do orçado)</span><span><i class="ho"></i>orçado</span></div><div class="db" id="k2"></div></div>
+<div class="card"><h2>Maiores desvios negativos</h2><p class="s">R$ mil · receita do escopo e abastecimento, mês e ano</p><ul class="dl" id="dn"></ul></div>
+<div class="card"><h2>Melhores resultados</h2><p class="s">R$ mil · receita do escopo e abastecimento, mês e ano</p><ul class="dl" id="dp"></ul></div>
+</div>
+<section class="sec"><h2>Análise por contrato</h2><p class="s">Mês e acumulado do ano, contra o orçado e o mesmo período de 2025, com o que explica o desvio e a ação sugerida.</p><div class="an" id="an"></div></section>
+<section class="sec"><h2>Prioridades do mês</h2><p class="s">Cada ponto traz a pergunta para o direcionamento da Gerência.</p><div class="pts" id="pts"></div></section>
+<section class="sec"><h2>Justificativas, ações e direcionamentos</h2><p class="s">Pontos de atenção do mês com causa provável e ação sugerida, e as justificativas registradas pelos responsáveis. A coluna de direcionamento é preenchida com o que a Gerência definir na reunião.</p>
+<div class="card"><h2>Pontos de atenção</h2><p class="s">Causas prováveis a validar com evidência; responsáveis e prazos sugeridos para a reunião.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Ponto</th><th>Causa provável</th><th>Ação sugerida</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody id="pa"></tbody></table></div></div>
+<div class="card" style="margin-top:14px"><h2>Justificativas e ações registradas</h2><p class="s" id="acs"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Mês</th><th>Contrato</th><th>Indicador</th><th>Justificativa</th><th>Ação</th><th>Responsável</th><th>Prazo</th><th>Status</th><th>Resultado / evidência</th><th>Efetiva?</th><th>Direcionamento da Gerência</th></tr></thead><tbody id="ac"></tbody></table></div></div></section>
+<footer>Fonte: balancete mensal dos contratos (Controladoria). Valores em R$ mil; KM em mil. Desvio = realizado − orçado; despesas negativas. Efeitos do diesel: preço = diferença do diesel × litros reais; consumo = litros a mais ou a menos que o Km/l orçado gastaria no KM real; KM = quilometragem acima ou abaixo do orçado. Preço acumulado do diesel no Cerradão (R$ 2,84/l) em confirmação com a Controladoria. Atualizado a cada fechamento mensal.</footer>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+{
+/* Mês de referência: trocar só aqui a cada fechamento */
+const MES='outubro/2026';
+const ML=MES.split('/')[0],MC=ML.charAt(0).toUpperCase()+ML.slice(1);
+document.querySelectorAll('[data-mes]').forEach(e=>{const k=e.dataset.mes;e.textContent=k==='ref'?MC+'/'+MES.split('/')[1]:k==='Cap'?MC:ML});
+const K=[["Receita · Colombo + Cerradão · "+ML,3934,5409,-.2727,-.1852],["Receita · Colombo + Cerradão · ano",52835,53308,-.0089,.0805],["Abastecimento · 4 contratos · "+ML,-2672,-2450,-.0906,-.1232],["Abastecimento · 4 contratos · ano",-24564,-23334,-.0527,-.0496]];
+const C=[
+{n:"Colombo",esc:1,mes:{rr:3196,ro:4492,rp:-.2885,ar:-848,ao:-981,ap:.1356,kr:4.43,ko:4.63,ep:87,ec:-44,ev:89,rov:-698},acum:{rr:44930,ro:44924,rp:.0001,ar:-9299,ao:-9664,ap:.0378,kr:4.62,ko:4.63,ep:438,ec:-20,ev:-48,rov:1074}},
+{n:"Cofco - Ita",esc:0,mes:{rr:1808,ro:1770,rp:.0215,ar:-582,ao:-422,ap:-.3791,kr:3.38,ko:3.46,ep:-95,ec:-14,ev:-53,rov:-464},acum:{rr:17891,ro:17704,rp:.0106,ar:-5432,ao:-4156,ap:-.307,kr:3.34,ko:3.46,ep:-640,ec:-172,ev:-468,rov:-2839}},
+{n:"Atvos",esc:0,mes:{rr:4122,ro:3942,rp:.0457,ar:-1070,ao:-912,ap:-.1732,kr:3.76,ko:4.14,ep:-15,ec:-98,ev:-45,rov:-569},acum:{rr:39511,ro:36039,rp:.0963,ar:-8656,ao:-8259,ap:-.0481,kr:3.93,ko:4.14,ep:542,ec:-470,ev:-477,rov:-2817}},
+{n:"Cerradão",esc:1,mes:{rr:738,ro:917,rp:-.1952,ar:-172,ao:-135,ap:-.2741,kr:3.62,ko:4.1,ep:-22,ec:-19,ev:2,rov:-309},acum:{rr:7905,ro:8384,rp:-.0571,ar:-1177,ao:-1255,ap:.0622,kr:3.81,ko:4.1,ep:261,ec:-102,ev:-82,rov:-1223}}];
+const P=[["bad","Colombo + Cerradão · Receita","Outubro: 3.934 contra 5.409 orçado (−1.475; −27,3%). Colombo −1.296, Cerradão −179. No ano −473 (−0,9%); Cerradão no ano −5,7%.","A queda de Colombo no mês é pontual (negociação de contrato) ou é nova base de receita?"],
+["bad","4 contratos · Abastecimento","Outubro −222 (−9,1%); no ano −1.230 (−5,3%). Desvio concentrado em Cofco - Ita.","Priorizar Cofco - Ita no plano de consumo de dezembro?"],
+["bad","Cofco - Ita · Abastecimento","No ano −1.276 (−30,7%): preço −640 (diesel 6,20 x 5,47), KM rodado −468 (+11% de KM), consumo −172 (Km/l 3,34 x 3,46).","O KM acima do orçado está coberto por receita ou aditivo? Receita líquida no ano só +198."],
+["warn","Atvos · Abastecimento","No ano −397: o preço ajudou (+542), mas consumo −470 (Km/l 3,93 x 4,14) e KM rodado −477.","Reforçar acompanhamento individual dos motoristas abaixo da meta de Km/l?"],
+["ok","Colombo · Abastecimento","No ano +365, dentro do orçado (preço +438). Em outubro, consumo −44 (Km/l 4,43 x 4,63).","Acompanhar se a queda de Km/l do mês vira tendência em novembro."],
+["ref","Cerradão · preço do diesel","Preço no ano de R$ 2,84/l, fora do padrão (outubro 4,03; 2025 5,92). O efeito preço de +261 depende desse número.","Em confirmação com a Controladoria antes de qualquer conclusão."]];
+const A=[[MES,"Colombo","Receita (Fretamento)","Demonstrado o andamento das negociações de contrato.","https://drive.google.com/file/d/1DMkmUMpRPhrbML_jRlNbZkgg9OuFzPau/view","Marcar nova reunião para tratar o assunto","Carlos Delbin","18/12/2026","Em andamento","","A verificar",""],
+[MES,"Colombo","Abastecimento","Demonstrados os desvios de MKPE e KM/L.","","Monitor direcionado para treinamento e acompanhamento junto com o coordenador","Carlos Alexandre","18/12/2026","Em andamento","","A verificar",""],
+[MES,"Cofco - Ita","Abastecimento","Demonstrados os resultados de MKPE e KM/L.","","Monitor enviado para acompanhamento","Carlos Alexandre","18/12/2026","Em andamento","","A verificar",""]];
+const PA=[["Cofco - Ita · Abastecimento −1.276 no ano","Diesel a R$ 6,20/l contra 5,47 orçado e 2.927 mil km contra 2.631 mil orçados, sem receita proporcional.","Validar com Compras o preço praticado no posto do contrato. Levantar com o Comercial se o KM extra é demanda do cliente e, se for, montar o pedido de reequilíbrio.","Carlos + Comercial","18/12/2026"],
+["Atvos · Km/l 3,76 x 4,14","Condução (veículo parado em funcionamento, rotação, frenagem) ou frota/rota diferente do orçado. Confirmar na telemetria antes de tratar.","Ranking de motoristas por Km/l no Mix Telematics, acompanhamento presencial dos piores e reciclagem em condução econômica.","Carlos + monitores e instrutor da Atvos","Plano até 13/12/2026"],
+["Colombo · Receita −1.296 no mês","Menos KM e menos frota rodando que o orçado: provável redução de programação do cliente (entressafra). A confirmar.","Confirmar com o Comercial e o cliente. Se for sazonal, ajustar frota e escala para a entressafra e revisar a expectativa de novembro e dezembro.","Carlos + Comercial","11/12/2026"],
+["Cerradão · Receita −479 no ano e consumo","Receita abaixo do orçado e de 2025, e Km/l abaixo da meta no mês. Causa da queda de receita a levantar.","Revisar programação realizada x contrato com o cliente e incluir o Cerradão no acompanhamento semanal de Km/l.","Carlos + encarregado do Cerradão","18/12/2026"],
+["Cerradão · preço do diesel R$ 2,84/l no ano","Muito abaixo do mês (R$ 4,03) e de 2025 (R$ 5,92). Pode ser lançamento ou diesel fornecido pelo cliente. A confirmar.","Conferir no balancete com a Controladoria antes de levar o acumulado do Cerradão à Gerência.","Carlos + Controladoria","09/12/2026"]];
+const L=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}),D2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const n=v=>(v<0?'−':'')+L.format(Math.abs(v)),sn=v=>(v>0?'+':v<0?'−':'')+L.format(Math.abs(v));
+const pc=v=>(v>0?'+':v<0?'−':'')+(Math.round(Math.abs(v)*1000)/10).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';
+const tone=p=>p>=0?'ok':p>=-.05?'warn':'bad',lab={ok:'Verde',warn:'Amarelo',bad:'Vermelho',ref:'Referência'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('kp').innerHTML=K.map(k=>{const t=tone(k[3]);return `<div class="card"><i class="dot" style="background:var(--${t})"></i><div class="l">${k[0]}</div><div class="v">${n(k[1])}</div><div class="row"><span class="pill p-${t}">${pc(k[3])} vs orçado</span><span class="o">orçado ${n(k[2])}</span></div><div class="o" style="margin-top:6px">${pc(k[4])} vs mesmo período de 2025</div></div>`}).join('');
+const cell=(t,v)=>`<td><span class="pill p-${t}">${t==='ref'?'Ref. ':''}${pc(v)}</span></td>`;
+document.getElementById('mx').innerHTML=C.map(c=>`<tr><td>${esc(c.n)}</td>${cell(c.esc?tone(c.mes.rp):'ref',c.mes.rp)}${cell(c.esc?tone(c.acum.rp):'ref',c.acum.rp)}${cell(tone(c.mes.ap),c.mes.ap)}${cell(tone(c.acum.ap),c.acum.ap)}</tr>`).join('');
+{const cnt={ok:0,warn:0,bad:0};C.forEach(c=>{const ks=c.esc?['rp','ap']:['ap'];ks.forEach(k=>{cnt[tone(c.mes[k])]++;cnt[tone(c.acum[k])]++})});
+document.getElementById('sem').innerHTML=[['bad','Vermelho'],['warn','Amarelo'],['ok','Verde']].map(([t,l])=>`<span><i style="background:var(--${t})"></i>${cnt[t]} ${l}</span>`).join('')+'<span style="color:var(--mu);font-weight:500">indicadores do escopo, mês e ano</span>';}
+document.getElementById('pts').innerHTML=P.map((p,i)=>`<div class="card pt"><div class="nb" style="background:var(--${p[0]})">${i+1}</div><div><b>${esc(p[1])}</b><div class="d">${esc(p[2])}</div><div class="q"><b style="display:inline">Para direcionar:</b> ${esc(p[3])}</div></div></div>`).join('');
+
+const X={"Colombo":{f25:[3891,39491],a25:[-925,-8908],ro:[[-1174,133,183,160,-698],[10,365,-626,1325,1074]],t:"Receita de "+ML+" −1.296 (−28,9%) com KM de 654 mil contra 719 mil orçados; no acumulado a receita está no orçado. Abastecimento abaixo do orçado no mês e no ano, puxado pelo preço do diesel.",a:"confirmar com o Comercial se o mês é redução de programação do cliente (entressafra) ou perda de serviço, e ajustar frota e escala à demanda."},
+"Cofco - Ita":{f25:[1772,16137],a25:[-546,-4573],ro:[[35,-160,-202,-137,-464],[198,-1276,-1392,-369,-2839]],t:"Maior desvio de abastecimento da carteira: −1.276 no ano (−30,7%). Preço do diesel (−640) e KM acima do orçado (−468) explicam a maior parte; o Km/l abaixo da meta soma −172.",a:"validar o preço de compra do diesel e levar ao Comercial o KM extra como base de reequilíbrio com o cliente."},
+"Atvos":{f25:[3553,34830],a25:[-683,-7788],ro:[[150,-158,-514,-47,-569],[3016,-397,-4612,-824,-2817]],t:"O problema é consumo: Km/l 3,76 contra 4,14 orçado no mês, efeito consumo −98 no mês e −470 no ano. No acumulado o preço do diesel ajudou (+542) e escondeu parte disso.",a:"ranking de motoristas por Km/l na telemetria, acompanhamento presencial dos piores e reciclagem em condução econômica."},
+"Cerradão":{f25:[937,9406],a25:[-225,-2135],ro:[[-173,-37,-74,-25,-309],[-487,78,-775,-39,-1223]],t:"Receita abaixo do orçado no mês (−19,5%) e no ano (−5,7%). Abastecimento estourou no mês (−27,4%) com Km/l 3,62 contra 4,10. O acumulado de diesel parece favorável, mas depende do preço médio de R$ 2,84/l, em confirmação.",a:"conferir o preço com a Controladoria e incluir o Cerradão no acompanhamento semanal de Km/l."}};
+const st=c=>{const ks=c.esc?['rp','ap']:['ap'];const a=ks.map(k=>tone(c.acum[k])),m=ks.map(k=>tone(c.mes[k]));return a.includes('bad')?'bad':(m.includes('bad')||a.includes('warn')||m.includes('warn'))?'warn':'ok'};
+const td=(v,f,c)=>`<td${c?` class="${c}"`:''}>${f(v)}</td>`;
+const cls=v=>v>=0?'pc-ok':'pc-bad';
+document.getElementById('an').innerHTML=C.map(c=>{const x=X[c.n],m=c.mes,a=c.acum,s=st(c);
+const line=(lab_,rm,om,r25m,ra,oa,r25a,isRef)=>{const dm=rm-om,da=ra-oa,pm=dm/Math.abs(om),pa=da/Math.abs(oa);const k=v=>isRef?'ref':tone(v);return `<tr><td>${lab_}</td>${td(rm,n)}${td(om,n)}<td class="${k(pm)}">${sn(dm)}</td><td class="${k(pm)}">${pc(pm)}</td><td>${pc((rm-r25m)/Math.abs(r25m))}</td>${td(ra,n)}${td(oa,n)}<td class="${k(pa)}">${sn(da)}</td><td class="${k(pa)}">${pc(pa)}</td><td>${pc((ra-r25a)/Math.abs(r25a))}</td></tr>`};
+const ef=(lab_,km,ka,t)=>`<tr${t?' class="t"':''}><td>${lab_}</td><td class="${km>=0?'ok':'bad'}">${sn(km)}</td><td class="${ka>=0?'ok':'bad'}">${sn(ka)}</td></tr>`;
+const rl=['Receita líquida','Abastecimento','Pessoal (contexto)','Demais linhas','Desvio do Resultado Operacional'];
+return `<div class="card"><div class="hd"><h3>${esc(c.n)}</h3><span class="pill p-${s}">${lab[s]}</span></div>
+<div class="scroll"><table class="nt"><thead><tr><th></th><th>Real</th><th>Orç.</th><th>Desv.</th><th>Desv. %</th><th>vs 2025</th><th>Real ano</th><th>Orç. ano</th><th>Desv.</th><th>Desv. %</th><th>vs 2025</th></tr></thead><tbody>
+${line(c.esc?'Receita':'Receita (ref.)',m.rr,m.ro,x.f25[0],a.rr,a.ro,x.f25[1],!c.esc)}${line('Abastecimento',m.ar,m.ao,x.a25[0],a.ar,a.ao,x.a25[1],false)}</tbody></table></div>
+<div class="gr" style="margin-top:12px"><div><h4 style="margin:4px 0 6px;font-size:14px;color:var(--mu)">De onde vem o desvio do diesel</h4><table class="nt"><thead><tr><th></th><th>${MC}</th><th>Ano</th></tr></thead><tbody>${ef('Preço do diesel',m.ep,a.ep)}${ef('Consumo (Km/l)',m.ec,a.ec)}${ef('KM rodado',m.ev,a.ev)}${ef('Desvio do abastecimento',m.ar-m.ao,a.ar-a.ao,1)}</tbody></table>
+<p class="s" style="margin-top:8px">Km/l ${D2.format(m.kr)} x ${D2.format(m.ko)} no mês · ${D2.format(a.kr)} x ${D2.format(a.ko)} no ano</p></div>
+<div><h4 style="margin:4px 0 6px;font-size:14px;color:var(--mu)">Peso no Resultado Operacional</h4><table class="nt"><thead><tr><th></th><th>${MC}</th><th>Ano</th></tr></thead><tbody>${rl.map((r,i)=>ef(r,x.ro[0][i],x.ro[1][i],i===4)).join('')}</tbody></table></div></div>
+<div class="cc">${esc(x.t)}<br><b>Ação sugerida:</b> ${esc(x.a)}</div></div>`}).join('');
+document.getElementById('acs').textContent=A.length+' registros, '+A.filter(r=>r[8]!=='Concluída').length+' em aberto. Resultado e efetividade são preenchidos na cobrança do prazo.';
+document.getElementById('pa').innerHTML=PA.map(r=>'<tr>'+r.map((v,i)=>`<td${i>=3?' style="white-space:nowrap"':''}>${i===0?'<b>'+esc(v)+'</b>':esc(v)}</td>`).join('')+'</tr>').join('');
+const stc=s=>s==='Concluída'?'ok':s==='Em andamento'?'warn':'ref';
+document.getElementById('ac').innerHTML=A.map(r=>{const [m,c,ind,j,lk,ac,rp,pz,stt,res,ef,dir]=r;return `<tr><td style="white-space:nowrap">${esc(m)}</td><td>${esc(c)}</td><td>${esc(ind)}</td><td>${esc(j)}${lk?` <a href="${esc(lk)}" target="_blank" rel="noopener" style="color:var(--pe2)">ver demonstrativo</a>`:''}</td><td>${esc(ac)}</td><td>${esc(rp)}</td><td style="white-space:nowrap">${esc(pz)}</td><td><span class="pill p-${stc(stt)}">${esc(stt)}</span></td><td>${res?esc(res):'<span style="color:var(--mu)">Aguardando prazo</span>'}</td><td><span class="pill p-ref">${esc(ef)}</span></td><td>${dir?esc(dir):'<span style="color:var(--mu)">A definir na reunião</span>'}</td></tr>`}).join('');
+const probe=document.createElement('span');probe.style.display='none';document.body.appendChild(probe);
+const col=v=>{probe.style.color='var('+v+')';return getComputedStyle(probe).color};
+/* Km/l realizado x orçado */
+const dumb=(id,p)=>{const rs=C.map(c=>c[p]);const lo=Math.min(...rs.flatMap(r=>[r.kr,r.ko]))-.15,hi=Math.max(...rs.flatMap(r=>[r.kr,r.ko]))+.15;const x=v=>((v-lo)/(hi-lo)*100).toFixed(2);
+document.getElementById(id).innerHTML=C.map(c=>{const r=c[p],good=r.kr>=r.ko,a=Math.min(r.kr,r.ko),b=Math.max(r.kr,r.ko);return `<div class="dr"><span>${esc(c.n)}</span><div class="dtr" role="img" aria-label="${esc(c.n)}: realizado ${D2.format(r.kr)}, orçado ${D2.format(r.ko)}"><div class="ln" style="left:${x(a)}%;width:${(x(b)-x(a)).toFixed(2)}%"></div><div class="o" style="left:${x(r.ko)}%"></div><div class="r" style="left:${x(r.kr)}%;background:var(--${good?'ok':'bad'})"></div></div><span class="v"><b style="color:var(--ink)">${D2.format(r.kr)}</b> / ${D2.format(r.ko)}</span></div>`}).join('')};
+dumb('k1','mes');dumb('k2','acum');
+/* Destaques */
+{const it=[];C.forEach(c=>['mes','acum'].forEach(p=>{const r=c[p],per=p==='mes'?MC.toLowerCase():'ano';if(c.esc)it.push([c.n+' · Receita · '+per,r.rr-r.ro,r.rp]);it.push([c.n+' · Abastecimento · '+per,r.ar-r.ao,r.ap])}));it.sort((a,b)=>a[1]-b[1]);
+const li=r=>`<li><span>${esc(r[0])}</span><b class="${r[1]>=0?'ok':'bad'}">${sn(r[1])}</b><small>(${pc(r[2])})</small></li>`;
+document.getElementById('dn').innerHTML=it.filter(r=>r[1]<0).slice(0,4).map(li).join('');
+document.getElementById('dp').innerHTML=it.filter(r=>r[1]>0).slice(-4).reverse().map(li).join('');}
+const go=()=>{if(!window.Chart)return;
+const C1=col('--c1'),C2=col('--c2'),GR=col('--gr');
+Chart.defaults.font.family='Inter, system-ui, sans-serif';Chart.defaults.color=col('--mu');Chart.defaults.borderColor=col('--ln');Chart.defaults.maintainAspectRatio=false;
+const div=(id,p)=>{const rp=C.map(c=>c[p].rp),ap=C.map(c=>c[p].ap);const mx=Math.max(...rp.concat(ap).map(Math.abs))*1.35;
+new Chart(document.getElementById(id),{type:'bar',data:{labels:C.map(c=>c.n),datasets:[{label:'Receita',data:rp,backgroundColor:C.map(c=>c.esc?C1:GR),borderRadius:3},{label:'Abastecimento',data:ap,backgroundColor:C2,borderRadius:3}]},
+options:{indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const k=C[c.dataIndex];const r=k[p];return c.datasetIndex===0?('Receita'+(k.esc?'':' (referência)')+': '+pc(r.rp)+' · desvio '+sn(r.rr-r.ro)):('Abastecimento: '+pc(r.ap)+' · desvio '+sn(r.ar-r.ao))}}}},scales:{x:{min:-mx,max:mx,ticks:{callback:v=>pc(v)},grid:{color:c=>c.tick.value===0?col('--mu'):col('--ln')}}}},
+plugins:[{id:'lbl',afterDatasetsDraw(ch){const g=ch.ctx;g.save();g.font='12px Inter, sans-serif';g.fillStyle=col('--ink');g.textBaseline='middle';ch.data.datasets.forEach((d,i)=>ch.getDatasetMeta(i).data.forEach((b,j)=>{const v=d.data[j];g.textAlign=v>=0?'left':'right';g.fillText(pc(v),b.x+(v>=0?4:-4),b.y)}));g.restore()}}]})};
+try{div('d1','mes');div('d2','acum')}catch(e){console.error(e)}
+};
+if(window.Chart)go();else window.addEventListener('load',go);
+}
+</script>
+</body></html>
