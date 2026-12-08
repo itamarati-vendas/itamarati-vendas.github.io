@@ -64,7 +64,7 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
   .sj-lead b { color: var(--sj-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
   /* Filtros */
-  .sj-filters { position: sticky; top: 6px; z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end;
+  .sj-filters { position: sticky; top: 6px; z-index: 6; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto auto; gap: 10px; align-items: end;
     background: color-mix(in srgb, var(--sj-card) 92%, transparent); backdrop-filter: blur(8px); border: 1px solid var(--sj-line); border-radius: 12px; padding: 10px 12px; box-shadow: var(--sj-shadow); }
   .sj-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .sj-field label { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--sj-muted); font-weight: 600; }
@@ -72,6 +72,26 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
   .sj-clear { font: inherit; font-size: 12.5px; color: var(--sj-navy-2); background: none; border: 1px solid var(--sj-line); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
   .sj-clear:hover { background: var(--sj-navy-soft); }
   .sj-clear:focus-visible, .sj-seg button:focus-visible, .sj-search:focus-visible { outline: 2px solid var(--sj-navy-2); outline-offset: 2px; }
+  .sj-lupa { font: inherit; font-size: 12.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; color: #fff; background: var(--sj-navy-2); border: 1px solid var(--sj-navy-2); border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
+  .sj-lupa .sj-ico { width: 16px; height: 16px; color: #fff; }
+  .sj-lupa[aria-expanded="true"] { background: var(--sj-navy); }
+  .sj-lupa:focus-visible, .sj-pfx-x:focus-visible { outline: 2px solid var(--sj-navy-2); outline-offset: 2px; }
+  .sj-pfx { position: absolute; top: calc(100% + 6px); right: 0; width: min(520px, 100%); z-index: 20; background: var(--sj-card); border: 1px solid var(--sj-navy-2); border-radius: 12px; box-shadow: 0 10px 30px rgba(18,48,90,.22); padding: 10px; display: flex; flex-direction: column; gap: 6px; max-height: min(72vh, 560px); max-height: min(72dvh, 560px); }
+  .sj-pfx[hidden] { display: none; }
+  .sj-pfx-h { display: flex; align-items: center; gap: 8px; border: 1px solid var(--sj-line); border-radius: 10px; padding: 0 6px 0 10px; }
+  .sj-pfx-h:focus-within { border-color: var(--sj-navy-2); }
+  .sj-pfx-h > .sj-ico { width: 18px; height: 18px; color: var(--sj-muted); flex: none; }
+  .sj-pfx-h input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; outline: 0; background: transparent; color: var(--sj-ink); padding: 10px 0; }
+  .sj-pfx-x { font: inherit; font-size: 15px; line-height: 1; color: var(--sj-muted); background: none; border: 0; border-radius: 6px; padding: 8px; cursor: pointer; }
+  .sj-pfx-n { margin: 0 2px; font-size: 11.5px; color: var(--sj-muted); }
+  .sj-pfx-l { list-style: none; margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain; }
+  .sj-pfx-l li { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; padding: 9px 4px; border-top: 1px solid var(--sj-line); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .sj-pfx-l .pfx { font-size: 15px; font-weight: 700; color: var(--sj-navy-2); }
+  .sj-pfx-l .pfx mark { background: color-mix(in srgb, var(--sj-warn) 28%, transparent); color: inherit; border-radius: 3px; }
+  .sj-pfx-l .mod { color: var(--sj-ink); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sj-pfx-l .det { grid-column: 1 / -1; color: var(--sj-muted); font-size: 12px; }
+  .sj-pfx-l .det b { color: var(--sj-ink); font-weight: 600; white-space: nowrap; }
+  .sj-pfx-h input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
   .sj-filter-note { font-size: 11.5px; color: var(--sj-muted); margin: -10px 2px 0; }
 
   /* Seções */
@@ -207,7 +227,7 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
   @media (max-width: 760px) {
     .sj-grid2 { grid-template-columns: 1fr; }
     .sj-filters { grid-template-columns: 1fr 1fr; top: 4px; padding: 8px; gap: 8px; }
-    .sj-clear { grid-column: span 2; }
+    .sj-pfx { width: auto; left: 0; }
     .sj-table .h-sm { display: none; }
     .sj-table th, .sj-table td { padding: 9px 6px; }
     .sj-table { font-size: 12px; }
@@ -238,6 +258,7 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 21v-3M16 21v-3"/><circle cx="8" cy="14.5" r=".6"/><circle cx="16" cy="14.5" r=".6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
@@ -267,6 +288,16 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
     <div class="sj-field"><label for="f-categoria">Categoria</label><select class="dash-select" id="f-categoria" data-draw="f-categoria" data-source="veiculos"></select></div>
     <div class="sj-field"><label for="f-status">Status</label><select class="dash-select" id="f-status" data-draw="f-status"></select></div>
     <button type="button" class="sj-clear" id="f-limpar">Limpar filtros</button>
+    <button type="button" class="sj-lupa" id="f-lupa" aria-expanded="false" aria-controls="sj-pfx" title="Buscar veículo pelo prefixo"><svg class="sj-ico"><use href="#i-search"/></svg><span>Buscar prefixo</span></button>
+    <div class="sj-pfx" id="sj-pfx" hidden role="dialog" aria-label="Buscar veículo pelo prefixo">
+      <div class="sj-pfx-h">
+        <svg class="sj-ico"><use href="#i-search"/></svg>
+        <input type="search" id="pfx-q" inputmode="numeric" autocomplete="off" placeholder="Digite o prefixo (ex.: 64)" aria-label="Prefixo">
+        <button type="button" class="sj-pfx-x" id="pfx-fechar" aria-label="Fechar busca">✕</button>
+      </div>
+      <p class="sj-pfx-n" id="pfx-n" aria-live="polite">Vendidos, entregues e à venda. Não depende dos filtros.</p>
+      <ul class="sj-pfx-l" id="pfx-l"></ul>
+    </div>
   </div>
   <p class="sj-filter-note">O período filtra as entregas pela data de entrega. Categoria só existe na planilha para o estoque à venda.</p>
 
@@ -872,6 +903,60 @@ html,body{margin:0;background:#ffffff;color:#16202e;font-family:Roboto,system-ui
     if (!rs.length) { const tr = document.createElement('tr'); const c = document.createElement('td'); c.className = 'sj-note'; c.textContent = 'Nada mudou desde a atualização anterior.'; tr.append(c); tb.append(tr); }
     if (mais) { mais.hidden = rs.length <= 8; mais.textContent = sjUi.mudTodas ? 'Mostrar menos' : 'Ver todas (' + rs.length + ')'; }
   });
+
+  // Lupa: busca por prefixo em todos os veículos (vendidos, entregues e à venda), sem depender dos filtros
+  (() => {
+    const btn = document.getElementById('f-lupa'), box = document.getElementById('sj-pfx'), inp = document.getElementById('pfx-q');
+    const lista = document.getElementById('pfx-l'), info = document.getElementById('pfx-n');
+    if (!btn || !box) return;
+    const LIM = 60, stCls = { 'Disponível': 'navy', 'Aguardando entrega': 'warn', 'Entregue': 'ok' };
+    const abrir = (on) => {
+      box.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      if (on) { render(); inp.focus(); inp.select(); }
+    };
+    const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+    function render() {
+      const q = inp.value.replace(/\D/g, '');
+      lista.replaceChildren();
+      if (!q) { info.textContent = 'Vendidos, entregues e à venda. Não depende dos filtros.'; return; }
+      const v = dash.data('veiculos');
+      if (v.status !== 'ok') { info.textContent = v.status === 'loading' ? 'Carregando veículos…' : 'Não foi possível carregar os veículos.'; return; }
+      const ord = { 'Disponível': 0, 'Aguardando entrega': 1, 'Entregue': 2 };
+      const rs = v.data.filter((r) => String(r.prefixo || '').includes(q)).sort((a, b) => {
+        const pa = String(a.prefixo), pb = String(b.prefixo);
+        return (pb.startsWith(q) - pa.startsWith(q)) || pa.localeCompare(pb, 'pt-BR', { numeric: true }) || ord[a.status] - ord[b.status];
+      });
+      if (!rs.length) { info.textContent = 'Nenhum veículo com "' + q + '" no prefixo.'; return; }
+      const cont = (s) => rs.filter((r) => s(r)).length;
+      const nDisp = cont((r) => r.status === 'Disponível');
+      info.textContent = sjFmt.int(rs.length) + (rs.length === 1 ? ' veículo' : ' veículos') + ' · ' + sjFmt.int(nDisp) + ' à venda, ' + sjFmt.int(rs.length - nDisp) + ' vendidos' + (rs.length > LIM ? ' · mostrando os ' + LIM + ' primeiros, digite mais números' : '');
+      const frag = document.createDocumentFragment();
+      for (const r of rs.slice(0, LIM)) {
+        const li = el('li'), p = String(r.prefixo), i = p.indexOf(q);
+        const pf = el('span', 'pfx'); pf.append(p.slice(0, i), el('mark', null, p.slice(i, i + q.length)), p.slice(i + q.length));
+        const mod = el('span', 'mod', [[r.fabricante, r.modelo].filter((x) => x && String(x).trim() !== '-').join(' · '), r.ano].filter(Boolean).join(' · ') || '—');
+        const st = el('span', 'sj-pill ' + (stCls[r.status] || ''), r.status);
+        const det = el('span', 'det');
+        const partes = [];
+        if (r.status === 'Disponível') partes.push('Em estoque' + (r.local ? ' em ' + r.local : ''));
+        else partes.push(r.cliente || 'Cliente não informado');
+        if (r.status === 'Entregue' && r.data_entrega) partes.push('entregue em ' + sjFmt.date(r.data_entrega));
+        if (r.status === 'Aguardando entrega' && r.preparacao) partes.push(r.preparacao);
+        if (r.status !== 'Disponível' && r.situacao_financeira) partes.push(r.situacao_financeira);
+        if (r.placa) partes.push(r.placa);
+        det.append(partes.filter((x) => x && x !== 'Sem informação').join(' · '));
+        if (r.valor != null && r.valor !== '') { det.append(' · '); det.append(el('b', null, sjFmt.brl(Number(r.valor)))); }
+        li.append(pf, mod, st, det); frag.append(li);
+      }
+      lista.append(frag);
+    }
+    btn.addEventListener('click', () => abrir(box.hidden));
+    document.getElementById('pfx-fechar').addEventListener('click', () => { abrir(false); btn.focus(); });
+    inp.addEventListener('input', render);
+    inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { abrir(false); btn.focus(); } });
+    document.addEventListener('pointerdown', (e) => { if (!box.hidden && !box.contains(e.target) && !btn.contains(e.target)) abrir(false); });
+    dash.onData(() => { if (!box.hidden) render(); });
+  })();
 
   // Tabela
   window.sjRows = () => {
